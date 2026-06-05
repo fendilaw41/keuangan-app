@@ -1,0 +1,129 @@
+:root {
+    --bs-primary: #108ee9;
+    --bs-primary-rgb: 16, 142, 233;
+    --text: #6b6375;
+    --text-h: #08060d;
+    --bg: #fff;
+    --border: #e5e4e7;
+    --code-bg: #f4f3ec;
+    --accent: #aa3bff;
+    --accent-bg: rgba(170, 59, 255, 0.1);
+    --accent-border: rgba(170, 59, 255, 0.5);
+    --social-bg: rgba(244, 243, 236, 0.5);
+    --shadow:
+        rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
+
+    --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
+    --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
+    --mono: ui-monospace, Consolas, monospace;
+
+    font: 16px/145% var(--sans);
+    color-scheme: light dark;
+}
+
+body {
+    margin: 0;
+    background-color: #f4f7ff;
+    padding-top: 60px;
+    padding-bottom: 70px;
+}
+
+/* Global Print Settings */
+@media print {
+    body * {
+        visibility: hidden;
+    }
+
+    .print-section,
+    .print-section * {
+        visibility: visible;
+    }
+
+    .print-section {
+        position: absolute;
+        left: 0;
+        top: 0;
+        background: white;
+        color: black;
+    }
+}
+
+/* Thermal Print (58mm) */
+@media print {
+    #thermal-receipt {
+        width: 58mm;
+        padding: 2mm;
+        font-family: 'Courier New', Courier, monospace;
+        font-size: 11px;
+    }
+}
+
+/* A4 Print */
+@media print {
+    #a4-receipt {
+        width: 210mm;
+        padding: 10mm;
+        font-family: Arial, sans-serif;
+    }
+}
+
+/* Label Print */
+@media print {
+    #label-receipt {
+        width: 40mm;
+        height: 25mm;
+        padding: 1mm;
+        text-align: center;
+        border: 1px solid #ccc;
+    }
+}
+
+.btn:focus,
+.btn:active,
+.btn-close:focus,
+.form-control:focus,
+.form-select:focus,
+.nav-link:focus {
+    box-shadow: none !important;
+    outline: none !important;
+}
+
+/* Subtle interactive feel for buttons */
+.btn {
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
+}
+
+.btn:active {
+    transform: scale(0.96);
+    /* Feels more like a real button press */
+}
+
+/* Clean up button group borders and focus states */
+.btn-group>.btn-check:focus+.btn,
+.btn-group>.btn:focus {
+    z-index: 0 !important;
+}
+
+/* Modern inputs */
+.form-control,
+.form-select {
+    transition: border-color 0.2s ease !important;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: rgba(16, 142, 233, 0.3) !important;
+    /* Soft subtle border instead of blue glow */
+}
+
+/* Smooth transitions for all cards and interactive elements */
+
+.hover-scale { transition: transform 0.2s ease-in-out; cursor: pointer; }
+.hover-scale:hover { transform: scale(1.05); }
+.scale-up { animation: scaleUp 0.3s ease-in-out; }
+@keyframes scaleUp { from { transform: scale(0.95); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.shadow-inner { box-shadow: inset 0 2px 4px 0 rgba(0, 0, 0, 0.06); }
+.bg-success-light { background-color: #d1f7e0 !important; }
+.bg-primary-light { background-color: rgba(16, 142, 233, 0.1) !important; }
+.bg-warning-light { background-color: #fff9c4 !important; }
+
