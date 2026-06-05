@@ -4,6 +4,7 @@ import { useState } from 'react';
 import * as XLSX from 'xlsx';
 import jsPDF from 'jspdf';
 import 'jspdf-autotable';
+import toast from 'react-hot-toast';
 
 const Riwayat = () => {
   const date = new Date();
@@ -18,6 +19,44 @@ const Riwayat = () => {
   const [selectedTx, setSelectedTx] = useState(null);
   const [typeFilter, setTypeFilter] = useState('All');
   const [showSaldo, setShowSaldo] = useState(false);
+  const [swipeState, setSwipeState] = useState({ id: null, startX: 0, currentX: 0 });
+
+  const handleTouchStart = (e, id) => {
+    setSwipeState({ id, startX: e.touches[0].clientX, currentX: e.touches[0].clientX });
+  };
+
+  const handleTouchMove = (e, id) => {
+    if (swipeState.id !== id) return;
+    const currentX = e.touches[0].clientX;
+    if (currentX > swipeState.startX) {
+      setSwipeState(prev => ({ ...prev, currentX }));
+    }
+  };
+
+  const handleTouchEnd = (id, tx) => {
+    if (swipeState.id !== id) return;
+    const diffX = swipeState.currentX - swipeState.startX;
+    setSwipeState({ id: null, startX: 0, currentX: 0 });
+
+    if (diffX > 100) {
+      const txDate = new Date(tx.tanggal);
+      const now = new Date();
+      // Calculate diff in ms
+      const diffTime = Math.abs(now.getTime() - txDate.getTime());
+      if (diffTime > 24 * 60 * 60 * 1000) {
+        toast.error('Data transaksi lebih dari 24 jam tidak dapat dihapus!');
+        return;
+      }
+      
+      if (window.confirm('Apakah Anda yakin ingin menghapus transaksi ini?')) {
+        db.transactions.delete(id).then(() => {
+          toast.success('Transaksi berhasil dihapus');
+        }).catch(() => {
+          toast.error('Gagal menghapus transaksi');
+        });
+      }
+    }
+  };
 
   const transactions = useLiveQuery(() => 
     db.transactions.where('tanggal').between(startDate, endDate, true, true).reverse().toArray()
@@ -186,9 +225,33 @@ const Riwayat = () => {
         ) : (
           filteredTxs.map(tx => {
             const isIncome = budgetMap[tx.budget_id]?.name === 'Income';
+            const isSwiping = swipeState.id === tx.id;
+            const swipeOffset = isSwiping ? Math.max(0, swipeState.currentX - swipeState.startX) : 0;
+            
             return (
-              <div key={tx.id} className="card shadow-sm border-0 rounded-4 mb-3 hover-scale overflow-hidden" onClick={() => setSelectedTx(tx)} style={{ cursor: 'pointer' }}>
-                <div className="card-body p-3 d-flex align-items-center">
+              <div key={tx.id} className="position-relative mb-3">
+                {/* Background Delete Icon */}
+                <div className="position-absolute w-100 h-100 rounded-4 d-flex align-items-center justify-content-start px-4 text-white shadow-sm" style={{ backgroundColor: '#dc3545', top: 0, left: 0, zIndex: 0, overflow: 'hidden', opacity: swipeOffset > 0 ? 1 : 0, transition: 'opacity 0.2s ease' }}>
+                  <i className="bi bi-trash-fill fs-4"></i>
+                  <span className="ms-2 fw-bold">Hapus</span>
+                </div>
+                
+                {/* Foreground Card */}
+                <div 
+                  className="card border-0 rounded-4 shadow-sm hover-scale position-relative w-100" 
+                  onClick={() => { if (!isSwiping || swipeOffset < 10) setSelectedTx(tx); }}
+                  onTouchStart={(e) => handleTouchStart(e, tx.id)}
+                  onTouchMove={(e) => handleTouchMove(e, tx.id)}
+                  onTouchEnd={() => handleTouchEnd(tx.id, tx)}
+                  style={{ 
+                    cursor: 'pointer',
+                    transform: `translateX(${swipeOffset}px)`,
+                    transition: isSwiping ? 'none' : 'transform 0.3s ease',
+                    zIndex: 1,
+                    backgroundColor: '#fff'
+                  }}
+                >
+                  <div className="card-body p-3 d-flex align-items-center">
                   <div className={`rounded-4 d-flex align-items-center justify-content-center me-3`} style={{ width: '50px', height: '50px', background: isIncome ? '#e8f5e9' : '#ffebee', flexShrink: 0 }}>
                     <i className={`bi fs-4 ${isIncome ? 'bi-graph-up-arrow text-success' : 'bi-graph-down-arrow text-danger'}`}></i>
                   </div>
@@ -212,6 +275,7 @@ const Riwayat = () => {
                   </div>
                 </div>
               </div>
+            </div>
             );
           })
         )}
